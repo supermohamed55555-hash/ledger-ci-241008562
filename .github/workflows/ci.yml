@@ -5,16 +5,25 @@ on:
   push:
     branches:
       - main
+      - feature/build-pipeline
   pull_request:
     branches:
       - main
 
 jobs:
   ledger-ci-gate:
+    name: ledger-ci-gate
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Register CI gate
-        run: echo "CI gate registered"
+      - name: Setup Bash Environment
+        run: |
+          chmod +x scripts/*.sh
+
+      - name: Run Quality Gate
+        run: |
+          ./scripts/check_ledger.sh
+

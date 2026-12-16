@@ -1,11 +1,9 @@
-
 name: Payment Ledger CI
 
 on:
   push:
     branches:
       - main
-      - feature/build-pipeline
   pull_request:
     branches:
       - main
@@ -16,14 +14,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      - name: Setup Bash Environment
+      - name: Stage 1 - Run CI Quality Gate
         run: |
           chmod +x scripts/*.sh
-
-      - name: Run Quality Gate
-        run: |
           ./scripts/check_ledger.sh
 
+      - name: Stage 2 - Generate Payment Ledger Audit Report
+        run: |
+          ./scripts/generate_ledger.sh batches > REPORT.md
+          cat REPORT.md
+          cat REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage 3 - Upload Report Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: payment-ledger-report
+          path: REPORT.md
